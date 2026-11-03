@@ -1,95 +1,96 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { X } from "lucide-react";
 
-const links = [
-  { href: "#services", label: "Services" },
-  { href: "#process", label: "Process" },
-  { href: "#work", label: "Work" },
-  { href: "#voices", label: "Voices" },
+const LINKS: Array<[string, string]> = [
+  ["Services", "#services"],
+  ["Process", "#process"],
+  ["Studio", "#work"],
+  ["Voices", "#voices"],
 ];
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-border bg-[#050505]/85 backdrop-blur-md"
-          : "bg-transparent"
-      }`}
-    >
-      <nav
-        aria-label="Main navigation"
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:h-20 lg:px-8"
-      >
-        <a href="#top" className="flex items-center gap-3" aria-label="Black Ink Solutions — home">
-          <img
-            src="/brand/blackink-logo-dark.svg"
-            alt="Black Ink Solutions logo"
-            className="h-9 w-auto md:h-11"
-          />
+    <header className="absolute inset-x-0 top-0 z-20">
+      <div className="frame flex items-center justify-between py-6">
+        <a
+          href="#top"
+          aria-label="Black Ink Solutions, home"
+          className="font-display text-xl font-bold tracking-tight text-white"
+        >
+          Black Ink <span className="font-medium text-white/60">Solutions</span>
         </a>
 
-        <div className="hidden items-center gap-8 md:flex">
-          {links.map((l) => (
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+          {LINKS.map(([label, href]) => (
             <a
-              key={l.href}
-              href={l.href}
-              className="text-sm font-medium text-foreground/80 transition-colors hover:text-[#d29d47]"
+              key={href}
+              href={href}
+              className="text-[15px] font-medium text-white underline-offset-4 hover:underline"
             >
-              {l.label}
+              {label}
             </a>
           ))}
-          <Button
-            asChild
-            className="bg-[#d29d47] font-semibold text-[#010101] hover:bg-[#e0b05a]"
+          <a
+            href="#contact"
+            className="inline-flex h-11 items-center bg-[#d29d47] px-5 text-[15px] font-semibold text-[#010101] hover:bg-[#e0b05a]"
           >
-            <a href="#contact">Get a Quote</a>
-          </Button>
-        </div>
+            Start a project
+          </a>
+        </nav>
 
         <button
           type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen(true)}
           aria-expanded={open}
-          className="rounded-md p-2 text-foreground md:hidden"
-          onClick={() => setOpen((v) => !v)}
+          aria-controls="mobile-menu"
+          className="text-[15px] font-medium text-white underline-offset-4 hover:underline md:hidden"
         >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          Menu
         </button>
-      </nav>
+      </div>
 
       {open && (
-        <div className="border-t border-border bg-[#050505]/95 backdrop-blur-md md:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-            {links.map((l) => (
+        <div
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-0 z-30 flex flex-col bg-[#010101] p-6"
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-display text-xl font-bold text-white">Black Ink</span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+              className="p-2 text-white"
+            >
+              <X className="h-6 w-6" aria-hidden />
+            </button>
+          </div>
+          <nav aria-label="Mobile" className="mt-16 flex flex-col gap-8">
+            {[...LINKS, ["Contact", "#contact"] as [string, string]].map(([label, href]) => (
               <a
-                key={l.href}
-                href={l.href}
+                key={href}
+                href={href}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-3 text-base font-medium text-foreground/90 hover:bg-secondary"
+                className="font-display text-4xl font-bold text-white"
               >
-                {l.label}
+                {label}
               </a>
             ))}
-            <a href="#contact" onClick={() => setOpen(false)} className="mt-2">
-              <Button className="w-full bg-[#d29d47] font-semibold text-[#010101] hover:bg-[#e0b05a]">
-                Get a Quote
-              </Button>
+            <a
+              href="#contact"
+              onClick={() => setOpen(false)}
+              className="mt-4 inline-flex h-12 w-fit items-center bg-[#d29d47] px-6 text-base font-semibold text-[#010101]"
+            >
+              Start a project
             </a>
-          </div>
+          </nav>
         </div>
       )}
     </header>

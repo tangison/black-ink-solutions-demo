@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import { Clock, Loader2, Mail, MapPin, Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +17,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Reveal } from "./reveal";
 
 const SERVICE_OPTIONS = ["Translation", "Transcription", "Audio Recording", "Not sure yet"];
+
+const ROWS: Array<{ text: string; href?: string }> = [
+  { text: "hello@blackinksolutions.example", href: "mailto:hello@blackinksolutions.example", small: true },
+  { text: "Studio 4, 18 Sam Nujoma Road" },
+  { text: "Windhoek, Namibia" },
+  { text: "Mon–Fri 08:00–18:00 · rush desk 24/7" },
+];
 
 export function Contact() {
   const { toast } = useToast();
@@ -40,7 +46,7 @@ export function Contact() {
       if (res.ok && data.ok) {
         toast({
           title: "Request received",
-          description: "Thank you — a project lead will reply within one business day.",
+          description: "Thank you. A project lead will reply within one business day.",
         });
         setForm({ name: "", email: "", message: "" });
         setService("");
@@ -63,66 +69,57 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" aria-label="Contact" className="border-t border-border bg-[#080706] py-24">
-      <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        {/* Left: pitch + image */}
+    <section id="contact" aria-label="Contact" className="bg-[#d29d47] text-[#010101]">
+      {/* the address, in display rows */}
+      <div className="frame pt-24 md:pt-36">
         <Reveal>
-          <p className="text-xs font-semibold tracking-[0.25em] text-[#d29d47] uppercase">
-            Start a project
-          </p>
-          <h2 className="font-display mt-3 text-4xl font-bold sm:text-5xl">
-            Tell us what needs
-            <br />
-            <em className="text-gold-gradient italic">capturing</em>
+          <h2 className="t-heading max-w-[14ch] font-display">
+            Tell us what needs capturing
           </h2>
-          <p className="mt-5 max-w-md leading-relaxed text-muted-foreground">
-            Send the brief — files, languages, deadline — and a project lead
+        </Reveal>
+        <div className="mt-12">
+          {ROWS.map((r, i) => (
+            <Reveal key={r.text} delay={i * 0.05}>
+              <div className={`-mx-[var(--margin)] px-[var(--margin)] py-5 ${i % 2 === 0 ? "bg-black/5" : ""}`}>
+                {r.href ? (
+                  <a
+                    href={r.href}
+                    className={`font-display underline underline-offset-8 hover:no-underline ${
+                      "small" in r && r.small ? "text-[clamp(18px,2.6vw,40px)] break-all" : "t-row"
+                    }`}
+                  >
+                    {r.text}
+                  </a>
+                ) : (
+                  <p className="t-row font-display">{r.text}</p>
+                )}
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      {/* the brief: one real backend path, kept from the original build */}
+      <div className="frame grid grid-cols-12 gap-8 py-24 md:py-32">
+        <Reveal className="col-span-12 md:col-span-4">
+          <p className="text-lg leading-relaxed">
+            Send the brief (files, languages, deadline) and a project lead
             replies within one business day with a fixed quote and timeline.
           </p>
-
-          <ul className="mt-8 space-y-4 text-sm">
-            <li className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card">
-                <Mail className="h-4 w-4 text-[#d29d47]" aria-hidden />
-              </span>
-              hello@blackinksolutions.example
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card">
-                <Clock className="h-4 w-4 text-[#d29d47]" aria-hidden />
-              </span>
-              Mon–Fri, 08:00–18:00 · rush desk 24/7
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card">
-                <MapPin className="h-4 w-4 text-[#d29d47]" aria-hidden />
-              </span>
-              Studio 4, 18 Foundry Lane · remote worldwide
-            </li>
-          </ul>
-
-          <div className="relative mt-10 hidden aspect-[16/9] overflow-hidden rounded-2xl border border-border lg:block">
-            <Image
-              src="/images/typewriter.png"
-              alt="Vintage typewriter glowing in warm light"
-              fill
-              sizes="45vw"
-              className="object-cover"
-            />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#010101]/60 to-transparent" />
-          </div>
+          <p className="mt-6 text-[15px]">
+            NDA available on request · files deleted after delivery
+          </p>
         </Reveal>
 
-        {/* Right: form */}
-        <Reveal delay={0.15}>
+        <Reveal delay={0.1} className="col-span-12 md:col-span-7 md:col-start-6">
           <form
             onSubmit={onSubmit}
-            className="rounded-2xl border border-border bg-card p-6 sm:p-8"
             aria-label="Project request form"
+            className="bg-[#010101] p-6 text-white sm:p-8"
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label htmlFor="name">Your name</Label>
+                <Label htmlFor="name" className="text-[14px]">Your name</Label>
                 <Input
                   id="name"
                   name="name"
@@ -132,10 +129,11 @@ export function Contact() {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   autoComplete="name"
+                className="shadow-none"
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-[14px]">Email</Label>
                 <Input
                   id="email"
                   name="email"
@@ -145,14 +143,15 @@ export function Contact() {
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   autoComplete="email"
+                className="shadow-none"
                 />
               </div>
             </div>
 
             <div className="mt-5 grid gap-2">
-              <Label htmlFor="service">Service</Label>
+              <Label htmlFor="service" className="text-[14px]">Service</Label>
               <Select value={service} onValueChange={setService} required>
-                <SelectTrigger id="service" className="w-full" aria-label="Choose a service">
+                <SelectTrigger id="service" className="w-full shadow-none" aria-label="Choose a service">
                   <SelectValue placeholder="Choose a service" />
                 </SelectTrigger>
                 <SelectContent>
@@ -166,23 +165,24 @@ export function Contact() {
             </div>
 
             <div className="mt-5 grid gap-2">
-              <Label htmlFor="message">Project brief</Label>
+              <Label htmlFor="message" className="text-[14px]">Project brief</Label>
               <Textarea
                 id="message"
                 name="message"
                 required
                 minLength={10}
                 rows={5}
-                placeholder="Two 90-minute interviews in French, verbatim transcript with timestamps, needed by Friday…"
+                placeholder="Two 90-minute interviews in Oshiwambo, verbatim transcript with timestamps, needed by Friday…"
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
+                className="shadow-none"
               />
             </div>
 
             <Button
               type="submit"
               disabled={pending}
-              className="mt-7 h-12 w-full bg-[#d29d47] text-base font-semibold text-[#010101] hover:bg-[#e0b05a]"
+              className="mt-7 h-12 w-full bg-[#d29d47] text-base font-semibold text-[#010101] shadow-none hover:bg-[#e0b05a]"
             >
               {pending ? (
                 <>
@@ -190,13 +190,10 @@ export function Contact() {
                 </>
               ) : (
                 <>
-                  Send request <Send className="ml-1 h-4 w-4" />
+                  Send request <Send className="ml-1 h-4 w-4" aria-hidden />
                 </>
               )}
             </Button>
-            <p className="mt-4 text-center text-xs text-muted-foreground">
-              NDA available on request · files deleted after delivery
-            </p>
           </form>
         </Reveal>
       </div>

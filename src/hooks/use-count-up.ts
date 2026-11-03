@@ -1,15 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 
+/**
+ * Count-up that degrades honestly: the plain (no-JS) render is the final
+ * figure; the animation only runs when the element scrolls into view and
+ * the visitor has not asked for reduced motion.
+ */
 export function useCountUp(target: number, duration = 1600) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
-  const [value, setValue] = useState(0);
+  const reduce = useReducedMotion();
+  // null → show the final value untouched
+  const [value, setValue] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!inView || reduce) return;
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
@@ -20,7 +27,7 @@ export function useCountUp(target: number, duration = 1600) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [inView, target, duration]);
+  }, [inView, target, duration, reduce]);
 
   return { ref, value };
 }

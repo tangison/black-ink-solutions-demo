@@ -1,66 +1,113 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "./reveal";
 
+function WindhoekTime() {
+  const [time, setTime] = useState<string>("");
+
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Africa/Windhoek",
+    });
+    const update = () => setTime(fmt.format(new Date()));
+    update();
+    const id = setInterval(update, 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <p className="text-[15px] text-white/60">
+      {time ? `CAT · ${time} local` : "Central Africa Time"}
+    </p>
+  );
+}
+
+/**
+ * Footer: "A footer of tiles": the last two rows of the board, every cell
+ * used, the wordmark returning large and one accent tile to leave by.
+ */
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border bg-[#050505]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-            <div>
-              <img
-                src="/brand/blackink-logo-dark.svg"
-                alt="Black Ink Solutions logo"
-                className="h-12 w-auto"
-              />
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                Translation, transcription and audio recording — handled by people
-                who sweat the details, delivered when we said we would.
-              </p>
-            </div>
-
-            <nav aria-label="Footer navigation">
-              <h3 className="text-xs font-semibold tracking-[0.2em] text-[#d29d47] uppercase">
-                Explore
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                {[
-                  ["#services", "Services"],
-                  ["#process", "Process"],
-                  ["#work", "Studio"],
-                  ["#voices", "Client voices"],
-                  ["#contact", "Contact"],
-                ].map(([href, label]) => (
-                  <li key={href}>
-                    <a href={href} className="text-muted-foreground transition-colors hover:text-[#d29d47]">
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <div>
-              <h3 className="text-xs font-semibold tracking-[0.2em] text-[#d29d47] uppercase">
-                Services
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
-                <li>Translation · 40+ languages</li>
-                <li>Transcription · verbatim & summary</li>
-                <li>Audio recording · studios & remote</li>
-                <li>Subtitling & voice-over</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-            <p>© 2026 Black Ink Solutions. Demo site — all client quotes are illustrative.</p>
-            <p className="flex items-center gap-2">
-              <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-[#d29d47]" />
+    <footer className="mt-auto bg-[#050505] p-2 pt-16 md:p-3 md:pt-24">
+      <Reveal>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-12">
+          {/* statement + legal */}
+          <div className="col-span-2 flex min-h-[180px] flex-col justify-between bg-[#0d0b08] p-6 md:col-span-4 md:min-h-[220px]">
+            <p className="font-display text-2xl font-semibold leading-tight text-white">
               Every word, perfectly captured.
             </p>
+            <p className="text-[13px] leading-relaxed text-white/55">
+              © 2026 Black Ink Solutions, demo site. Quotes, figures and the
+              address are illustrative. Photography: stock, served locally.
+            </p>
           </div>
-        </Reveal>
-      </div>
+
+          {/* navigation */}
+          <nav aria-label="Footer" className="col-span-1 bg-[#0a0806] p-6 md:col-span-3 md:min-h-[220px]">
+            <ul className="space-y-3 text-base">
+              {[
+                ["Services", "#services"],
+                ["Process", "#process"],
+                ["Studio", "#work"],
+                ["Voices", "#voices"],
+                ["Contact", "#contact"],
+              ].map(([label, href]) => (
+                <li key={href}>
+                  <a href={href} className="text-white underline-offset-4 hover:underline">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* city + local time */}
+          <div className="col-span-2 flex flex-col justify-between bg-[#0a0806] p-6 md:col-span-2 md:min-h-[220px]">
+            <p className="font-display text-2xl font-semibold text-white">Windhoek</p>
+            <WindhoekTime />
+          </div>
+
+          {/* email */}
+          <div className="col-span-1 flex flex-col justify-end bg-[#0d0b08] p-6 md:col-span-3 md:min-h-[220px]">
+            <a
+              href="mailto:hello@blackinksolutions.example"
+              className="break-all text-lg text-white underline underline-offset-4 hover:text-[#d29d47]"
+            >
+              hello@blackinksolutions.example
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-12">
+          {/* the wordmark, returning large */}
+          <div className="col-span-2 flex h-[180px] items-center justify-center bg-[#010101] md:col-span-8 md:h-[320px]">
+            <p
+              aria-label="Black Ink Solutions"
+              className="t-chapter text-center font-display uppercase text-white"
+            >
+              Black Ink
+            </p>
+          </div>
+
+          {/* accent tile: the way out */}
+          <a
+            href="mailto:hello@blackinksolutions.example"
+            className="group col-span-2 flex h-[140px] flex-col justify-between bg-[#d29d47] p-6 md:col-span-4 md:h-[320px]"
+          >
+            <span className="font-display text-[clamp(24px,2.2vw,32px)] font-bold text-[#010101]">
+              Start yours
+            </span>
+            <span className="self-end text-[#010101] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">
+              <ArrowUpRight className="h-12 w-12" strokeWidth={2} aria-hidden />
+            </span>
+            <span className="sr-only">Email Black Ink Solutions</span>
+          </a>
+        </div>
+      </Reveal>
     </footer>
   );
 }

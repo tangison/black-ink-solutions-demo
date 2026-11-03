@@ -88,3 +88,21 @@ API route /api/contact → zod-validated → Prisma Client → db/custom.db
 9. `src/lib/db.ts` — existing Prisma client import.
 10. Verification: `bun run lint`, then Agent Browser pass over `/` (desktop +
     mobile widths), form submit happy path, dev.log clean.
+
+## Taste Pass (v2)
+
+* **Date:** 2026-11-03 · **Direction:** `colour-chapters` (taste skill, seed 1621413394), brand palette and type kept
+* The page was rebuilt as the "ink book": full-bleed flat chapters butted together (ink hero with the
+  stacked two-ink name → three service fields, the third in gold → stepped figure tiles → accordion of
+  tinted process panels → studio wall → name/quote voice blocks → gold contact chapter with the display
+  address rows → footer of tiles with the returning wordmark).
+* The hero photo, equalizer bars, gradient accents, glass nav, card grids and index numbers were removed
+  per the no-slop house rules; copy was rewritten to match (all claims kept, quotes still disclosed as
+  illustrative).
+* The marquee now lists Namibian and regional languages (English, Afrikaans, Oshiwambo, Otjiherero,
+  Khoekhoegowab, Silozi, Rukwangali, Rumanyo, Thimbukushu, German, San, seTswana, + 30 more) as the
+  "running ink" along the hero's bottom edge.
+* Redraw on record: testimonial section swapped from the pinned stage (needs client portraits that do
+  not exist) to `name-block-quote-block`.
+* Gate: `lint.mjs` 0 FAIL 0 WARN; `inspect.mjs` 0 FAIL at 1440/768/390 (2 defended warns: fluid type
+  scale counted as many sizes; no footage after Wikimedia rate-limited the clip download).

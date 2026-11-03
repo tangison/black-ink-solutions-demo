@@ -1,64 +1,140 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
 import { Reveal } from "./reveal";
 
-const steps = [
+const STAGES = [
   {
-    n: "01",
-    title: "Share your files",
-    body: "Upload audio, video or documents through our secure intake. Tell us the language pair, the deadline and the format you need back.",
+    name: "Share your files",
+    body: "Upload audio, video or documents and tell us the language pair, the deadline and the format you need back.",
+    panel: "bg-[#241a0c] text-white",
+    photo: "/images/desk-wave.jpg",
+    alt: "Desk with microphone, laptop showing waveforms and a notebook",
   },
   {
-    n: "02",
-    title: "We match the experts",
-    body: "A project lead assembles linguists and engineers who know your subject — legal, medical, media or technical.",
+    name: "We match the experts",
+    body: "A project lead assigns linguists and engineers who specialise in your subject: legal, medical, media or technical.",
+    panel: "bg-[#453312] text-white",
+    photo: "/images/transcription.jpg",
+    alt: "Transcriptionist working with headphones on",
   },
   {
-    n: "03",
-    title: "Production & QA",
-    body: "Draft, review, verify. Every transcript is proofed against the audio and every translation is back-translated before it leaves the house.",
+    name: "Production and QA",
+    body: "Draft, review, verify. Every transcript and every translation is backed by a second professional before it leaves the house.",
+    panel: "bg-[#6b4f1d] text-white",
+    photo: "/images/studio-desk.jpg",
+    alt: "Audio engineer at a treated studio desk",
   },
   {
-    n: "04",
-    title: "Delivery in your format",
-    body: "Timestamped documents, subtitle files, mastered audio — delivered through the secure channel you choose, on the day we promised.",
+    name: "Delivery in your format",
+    body: "Timestamped transcripts, subtitled files, mastered audio, delivered through the secure channel you choose, on the day we promised.",
+    panel: "bg-[#94712b] text-white",
+    photo: "/images/page-macro.jpg",
+    alt: "Finished printed document in warm light",
   },
 ];
 
+/**
+ * How it works: "Accordion of tinted panels": four stages reading dark to
+ * light; a sliver shows only its name, an open panel carries the copy and
+ * photograph. Order is carried by colour and position, not numbers.
+ */
 export function Process() {
-  return (
-    <section id="process" aria-label="Our process" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-      <Reveal className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.25em] text-[#d29d47] uppercase">
-          How it works
-        </p>
-        <h2 className="font-display mt-3 text-4xl font-bold sm:text-5xl">
-          From first take to final draft
-        </h2>
-      </Reveal>
+  const [open, setOpen] = useState(0);
 
-      <ol className="mt-14 grid gap-10 md:grid-cols-2 xl:grid-cols-4">
-        {steps.map((s, i) => (
-          <li key={s.n}>
-            <Reveal delay={i * 0.12} className="relative h-full">
-              <div className="relative h-full rounded-2xl border border-border bg-card p-6">
-                <span
-                  aria-hidden
-                  className="font-display text-5xl font-bold text-[#d29d47]/25 transition-colors"
-                >
-                  {s.n}
+  return (
+    <section id="process" aria-label="How it works" className="bg-[#050505] py-28 md:py-40">
+      <div className="frame grid grid-cols-12 gap-6">
+        <Reveal className="col-span-12 md:col-span-5">
+          <h2 className="t-heading font-display text-white">From voice to ink</h2>
+        </Reveal>
+        <Reveal delay={0.1} className="col-span-12 md:col-start-7 md:col-span-6">
+          <p className="max-w-[46ch] text-lg text-white">
+            Four moves, one team. Send the files. The rest is our ink: matched
+            linguists, production, QA and a delivery you can hold.
+          </p>
+        </Reveal>
+      </div>
+
+      {/* desktop accordion */}
+      <div
+        role="group"
+        aria-label="Process stages"
+        className="frame mt-16 hidden h-[520px] md:flex"
+      >
+        {STAGES.map((s, i) => {
+          const isOpen = open === i;
+          return (
+            <button
+              key={s.name}
+              type="button"
+              onClick={() => setOpen(i)}
+              aria-expanded={isOpen}
+              className={`relative h-full overflow-hidden text-left transition-[flex-basis] duration-[450ms] ease-out ${s.panel}`}
+              style={{ flexBasis: isOpen ? "58%" : "14%", flexGrow: 0, flexShrink: 0 }}
+            >
+              {isOpen ? (
+                <span className="absolute inset-0 flex">
+                  <span className="flex w-1/2 flex-col justify-between p-7">
+                    <span className="font-display text-[clamp(28px,3.4vw,40px)] font-bold leading-[1.02] tracking-tight">
+                      {s.name}
+                    </span>
+                    <span className="block max-w-[36ch] text-lg">{s.body}</span>
+                  </span>
+                  <span className="relative h-full w-1/2">
+                    <Image
+                      src={s.photo}
+                      alt={s.alt}
+                      fill
+                      sizes="30vw"
+                      className="object-cover"
+                    />
+                  </span>
                 </span>
-                <h3 className="font-display mt-3 text-xl font-bold">{s.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-                {i < steps.length - 1 && (
-                  <span
-                    aria-hidden
-                    className="absolute top-1/2 -right-5 hidden h-px w-10 bg-gradient-to-r from-[#d29d47]/60 to-transparent xl:block"
-                  />
-                )}
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
+              ) : (
+                <span
+                  className="absolute bottom-6 left-6 text-[20px] font-bold [writing-mode:vertical-rl] rotate-180"
+                  aria-hidden
+                >
+                  {s.name}
+                </span>
+              )}
+              <span className="sr-only">{isOpen ? s.body : `Open stage: ${s.name}`}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* phone: vertical bars, dark to light */}
+      <div className="frame mt-12 flex flex-col gap-1.5 md:hidden">
+        {STAGES.map((s, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={s.name} className={`${s.panel}`}>
+              <button
+                type="button"
+                onClick={() => setOpen(i)}
+                aria-expanded={isOpen}
+                className="flex h-16 w-full items-center justify-between px-5 text-left text-lg font-bold"
+              >
+                {s.name}
+                <span aria-hidden className="text-sm opacity-70">
+                  {isOpen ? "–" : "+"}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="px-5 pb-6">
+                  <p className="max-w-[40ch] text-[17px]">{s.body}</p>
+                  <div className="relative mt-5 aspect-[16/9] w-full">
+                    <Image src={s.photo} alt={s.alt} fill sizes="100vw" className="object-cover" />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }
