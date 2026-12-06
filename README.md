@@ -38,3 +38,11 @@ best-effort: requests are still accepted (`202`) when the filesystem is
 read-only, so the demo never shows a false error.
 
 > Demo site — company, quotes and contact details are illustrative.
+
+---
+
+## Built by Tangison
+
+Demo website designed and built by [Tangison](https://tangison.com) — Tangison Studio, Windhoek, Namibia.
+
+**Website:** [tangison.com](https://tangison.com) · **Studio:** [studio.tangison.com](https://studio.tangison.com)
